@@ -25,17 +25,19 @@ Solo oder lokales Duell wählen und den Run starten. Ziel: je nach Level 18.000,
 - Jeder vollständige Loop gibt 35 Turbo, eine saubere Landung nach Tricks weitere 15 (maximal 150).
 - Turbo in der Luft lässt dich beim Fallen gleiten. Nach dem Schmelzen des Bretts mit Turbo auf den Düsen weiterfliegen.
 
-## Monsterwellen
+## Riesenwellen in drei Größen
 
-Etwa alle 3–4 km baut sich vor dir eine riesige Lavawelle auf und rollt über den Bildschirm auf dich zu; die Kamera zoomt heraus, damit du sie kommen siehst. Kurz bevor sie dich erreicht, bildet sich eine Lippe, die nach vorn überkippt und bricht. Danach zerfällt die Welle zu Schaum und Rauch.
+Etwa alle 3–4 km baut sich vor dir eine riesige Lavawelle auf und rollt über den Bildschirm auf dich zu; die Kamera zoomt heraus, damit du sie kommen siehst. Kurz bevor sie dich erreicht, kippt die Lippe nach vorn und die Welle bricht, danach zerfällt sie zu Schaum und Rauch. Oben rechts und in der Statuszeile steht, welche Größe kommt.
 
-- Mit Tempo die Wellenfront hoch: Die Welle wirft dich in die Luft – mit Flow etwas höher.
-- Wer über die Kuppe fliegt, macht automatisch einen Supertrick: **LAVA-TORNADO** (Backflip mit Körperdrehung, 2.000 Punkte, +60 Turbo) – mit Diamantbrett die **DIAMANT-SUPERNOVA** (Double Backflip mit Körperdrehung und Diamantfunkeln, 4.000 Punkte). Automatische Tricks landen immer sauber.
-- Wer zu langsam ist und unter der brechenden Lippe steckt, macht einen Wipeout: Tempoverlust, Schaden an normalen Brettern, Combo weg.
+Wer mit Tempo die Front hoch und über die Kuppe fliegt, macht automatisch einen Trick – je größer die Welle, desto höher der Flug und desto krasser der Trick. Automatische Tricks landen immer sauber.
 
-## Lava und Meteoriten
+| Welle | Häufigkeit | Normales Brett | Diamantbrett |
+|---|---|---|---|
+| Kleine Welle | 35 % | **LAVA-KICKFLIP** – Brett dreht sich unter den Füßen (1.000) | **KRISTALL-KICKFLIP** – doppelter Kickflip mit Körperdrehung (2.000) |
+| Riesenwelle | 40 % | **LAVA-TORNADO** – Backflip mit Körperdrehung (2.000) | **DIAMANT-SUPERNOVA** – Double Backflip, Drehung und Kickflip (4.000) |
+| Monsterwelle | 25 % | **INFERNO-OVERDRIVE** – Double Backflip, doppelte Drehung, Kickflip, Feuerring (4.500) | **DIAMANT-GALAXIS** – Triple Backflip, doppelte Drehung, doppelter Kickflip, kurze Zeitlupe (9.000) |
 
-Gelegentliche Schauer werden zwei Sekunden vorher angekündigt. Warnlinien markieren herabfallende Gefahren. Durch Tempo, Bremsen und Sprünge ausweichen oder mit Enter (P1) / Q (P2) angreifen: normale Bretter erhalten Faustschläge, Diamantbretter einen durchgehend aktiven Diamantbohrer. Treffer geben 10 Turbo und 100 Punkte.
+Normale Bretter bekommen nach dem Trick zusätzlich 60 Turbo. Wer zu langsam ist und unter der brechenden Lippe steckt, macht einen Wipeout: Tempoverlust, Schaden an normalen Brettern, Combo und Flow weg.
 
 ## Duell-Kamera
 

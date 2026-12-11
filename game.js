@@ -78,7 +78,7 @@ function freshState(x, i) {
     x, y: surf(x) - 15, v: 70, vy: 0, board: 100, fuel: 100, angle: Math.atan(slopeAt(x)), angVel: 0, spin: 0,
     airLoops: 0, trickDir: 0, airTime: 0, grabTime: 0, grabbing: false, doubleUsed: false, jumpBoost: 0, jumpHeld: true,
     air: false, alive: true, done: false, diamond: boardType(i) === 'diamond', attackTime: 0, attackCooldown: 0,
-    shield: 0, tumble: 0, twist: 0, flow: 0, flowShown: false, autoTrick: null, autoDone: null, bonus: 0, combo: 0, comboTimer: 0, trail: [],
+    shield: 0, tumble: 0, twist: 0, kick: 0, flow: 0, flowShown: false, autoTrick: null, autoDone: null, bonus: 0, combo: 0, comboTimer: 0, trail: [],
     prevX: x, prevY: surf(x) - 15
   };
 }
@@ -187,7 +187,7 @@ function launch(p, info, manual) {
   const g = giantUnder(p.x);
   if (g) {
     // The face of a giant wave throws the rider into the air.
-    vy = Math.max(-320 - 60 * p.flow, Math.min(vy - (manual ? 50 : 70), -260));
+    vy = Math.max(-g.tier.launch - 60 * p.flow, Math.min(vy - (manual ? 50 : 70), -g.tier.minLaunch));
     burst(p.x, p.y, '#fff0b0', 12);
   }
   if (p.flow > .5 && vy < -150) burst(p.x, p.y, '#9fffb0', 6);
@@ -202,21 +202,28 @@ function giantUnder(x) {
   return null;
 }
 
-function startAutoTrick(p) {
-  const d = p.diamond;
-  p.autoTrick = { name: d ? 'DIAMANT-SUPERNOVA' : 'LAVA-TORNADO', t: 0, dur: d ? 1.3 : 1.05, turns: d ? 2 : 1, twists: 1, start: p.angle, pts: d ? 4000 : 2000 };
+function startAutoTrick(p, tier) {
+  const d = p.diamond, fx = tier.fx;
+  p.autoTrick = { ...(d ? tier.diamond : tier.normal), t: 0, start: p.angle, fx };
   p.angVel = 0; p.grabbing = false; p.shield = Math.max(p.shield, .5);
-  addPopup(p.x, p.y - 110, p.autoTrick.name + '!', d ? '#a9ffff' : '#ffb35a', 19, 1.4);
+  addPopup(p.x, p.y - 110, p.autoTrick.name + '!', d ? '#a9ffff' : '#ffb35a', 15 + 4 * fx, 1.2 + .3 * fx);
+  if (fx > 2) {
+    // The monster wave gets the big show.
+    shake = Math.max(shake, .35); flash = .3; flashColor = d ? '#c8ffff' : '#ffb05a';
+    if (d) slowmo = .5;
+    rings.push({ x: p.x, y: p.y - 25, r: 6, speed: 300, life: .8, max: .8, color: d ? '#ff9cf5' : '#ffe08a', width: 4 });
+  }
+  const n = Math.round(14 * fx);
   if (d) {
-    flash = .12; flashColor = '#c8ffff';
-    rings.push({ x: p.x, y: p.y - 25, r: 10, speed: 220, life: .5, max: .5, color: '#9fffff', width: 3 });
+    flash = Math.max(flash, .12); flashColor = '#c8ffff';
+    rings.push({ x: p.x, y: p.y - 25, r: 10, speed: 160 + 80 * fx, life: .5, max: .5, color: '#9fffff', width: 3 });
     const cols = ['#a9ffff', '#ffffff', '#ff9cf5', '#7fd8ff', '#fff59a'];
-    for (let i = 0; i < 18; i++) { const a = Math.random() * TAU, sp = rand(60, 220); sparks.push({ x: p.x, y: p.y - 25, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, max: 1, color: cols[i % 5], size: 5, float: true, diamond: true }) }
-    chord([880, 1175, 1480, 1760]);
+    for (let i = 0; i < n; i++) { const a = Math.random() * TAU, sp = rand(60, 220); sparks.push({ x: p.x, y: p.y - 25, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, max: 1, color: cols[i % 5], size: 5, float: true, diamond: true }) }
+    chord(fx > 2 ? [880, 1175, 1480, 1760, 2350] : fx < 1 ? [1175, 1480] : [880, 1175, 1480, 1760]);
   } else {
-    rings.push({ x: p.x, y: p.y - 25, r: 8, speed: 180, life: .45, max: .45, color: '#ff8a35', width: 3 });
-    for (let i = 0; i < 12; i++) { const a = Math.random() * TAU, sp = rand(50, 180); sparks.push({ x: p.x, y: p.y - 25, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: .8, max: .8, color: i % 2 ? '#ffcf5a' : '#ff6a2a', size: 5, float: true }) }
-    chord([440, 554, 660]);
+    rings.push({ x: p.x, y: p.y - 25, r: 8, speed: 130 + 70 * fx, life: .45, max: .45, color: '#ff8a35', width: 3 });
+    for (let i = 0; i < n; i++) { const a = Math.random() * TAU, sp = rand(50, 180); sparks.push({ x: p.x, y: p.y - 25, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: .8, max: .8, color: i % 2 ? '#ffcf5a' : '#ff6a2a', size: 5, float: true }) }
+    chord(fx > 2 ? [330, 440, 554, 660, 880] : fx < 1 ? [554, 660] : [440, 554, 660]);
   }
 }
 function runAutoTrick(p, dt) {
@@ -224,13 +231,14 @@ function runAutoTrick(p, dt) {
   const k = Math.min(1, a.t / a.dur), e = ease(k);
   p.angle = lerp(a.start, .2, e) - TAU * a.turns * e;   // backflips
   p.twist = TAU * a.twists * e;                          // body spin
+  p.kick = TAU * a.kick * e;                             // board flips under the feet
   const cols = p.diamond ? ['#a9ffff', '#ffffff', '#ff9cf5', '#fff59a'] : ['#ffcf5a', '#ff6a2a', '#ff9a3a'];
-  if (Math.random() < .5) sparks.push({ x: p.x + rand(-20, 20), y: p.y - 20 + rand(-20, 20), vx: rand(-60, 60) - p.v * .3, vy: rand(-50, 30), life: .55, max: .55, color: cols[(Math.random() * cols.length) | 0], size: p.diamond ? 4 : 5, float: true, diamond: p.diamond });
+  if (Math.random() < .3 + .3 * a.fx) sparks.push({ x: p.x + rand(-20, 20), y: p.y - 20 + rand(-20, 20), vx: rand(-60, 60) - p.v * .3, vy: rand(-50, 30), life: .55, max: .55, color: cols[(Math.random() * cols.length) | 0], size: p.diamond ? 4 : 5, float: true, diamond: p.diamond });
   if (k >= 1) finishAutoTrick(p);
 }
 function finishAutoTrick(p) {
   const a = p.autoTrick; if (!a) return;
-  p.autoDone = a; p.autoTrick = null; p.twist = 0; p.tricks += a.turns;
+  p.autoDone = a; p.autoTrick = null; p.twist = 0; p.kick = 0; p.tricks += a.turns;
   p.angle = wrap(p.angle); p.spin = 0; p.airLoops = 0; p.angVel = 0;
   if (!p.diamond) p.fuel = Math.min(150, p.fuel + 60);
 }
@@ -377,6 +385,19 @@ function airUpdate(p, dt, jumpDown, jumpPressed, boost) {
 }
 
 // ───────────────────────── Giant waves ─────────────────────────
+// Three sizes; the bigger the wave, the wilder the automatic trick over its crest.
+const WAVE_TIERS = [
+  { label: 'KLEINE WELLE', weight: .35, H: [105, 130], L: [95, 105], launch: 250, minLaunch: 210, fx: .5,
+    normal: { name: 'LAVA-KICKFLIP', dur: .8, turns: 0, twists: 0, kick: 1, pts: 1000 },
+    diamond: { name: 'KRISTALL-KICKFLIP', dur: .95, turns: 0, twists: 1, kick: 2, pts: 2000 } },
+  { label: 'RIESENWELLE', weight: .4, H: [165, 205], L: [112, 128], launch: 320, minLaunch: 260, fx: 1,
+    normal: { name: 'LAVA-TORNADO', dur: 1.05, turns: 1, twists: 1, kick: 0, pts: 2000 },
+    diamond: { name: 'DIAMANT-SUPERNOVA', dur: 1.3, turns: 2, twists: 1, kick: 1, pts: 4000 } },
+  { label: 'MONSTERWELLE', weight: .25, H: [235, 270], L: [140, 155], launch: 400, minLaunch: 320, fx: 2.2,
+    normal: { name: 'INFERNO-OVERDRIVE', dur: 1.45, turns: 2, twists: 2, kick: 1, pts: 4500 },
+    diamond: { name: 'DIAMANT-GALAXIS', dur: 1.7, turns: 3, twists: 2, kick: 2, pts: 9000 } }
+];
+function pickTier() { let r = Math.random(); for (const t of WAVE_TIERS) { if ((r -= t.weight) < 0) return t } return WAVE_TIERS[1] }
 function lipTip(g, s) {
   const base = baseWave(s.X, time), cy = base - s.h;
   const x = s.X - g.L * (.3 + .95 * s.curl) - g.L * .45 * s.crash;
@@ -387,9 +408,10 @@ function updateGiants(dt) {
   if (!active.length) return;
   const lead = Math.max(...active.map(p => p.x));
   if (lead > nextGiantX && lead < finish - 1600 && giants.every(g => g.breakT !== null)) {
-    giants.push({ id: ++giantId, x0: lead + 1350, t0: time, c: rand(150, 195), H: rand(165, 210), L: rand(112, 128), back: 2.1, grow: 1.9, breakT: null, hBreak: 0, tricked: new Set(), rel: new Map(), spray: 0 });
+    const tier = pickTier();
+    giants.push({ id: ++giantId, tier, x0: lead + 1350 + (tier.fx > 2 ? 200 : 0), t0: time, c: rand(150, 195), H: rand(...tier.H), L: rand(...tier.L), back: 2.1, grow: tier.fx > 2 ? 2.3 : 1.9, breakT: null, hBreak: 0, tricked: new Set(), rel: new Map(), spray: 0 });
     nextGiantX = lead + rand(2800, 4400);
-    tone(110, .6, .05, 'sawtooth');
+    tone(tier.fx > 2 ? 70 : tier.fx < 1 ? 160 : 110, .6, .05, 'sawtooth');
   }
   for (const g of giants) {
     const s = giantState(g, time), age = time - g.t0;
@@ -419,7 +441,7 @@ function updateGiants(dt) {
     for (const p of active) {
       const rel = p.x - s.X, prev = g.rel.get(p.id); g.rel.set(p.id, rel);
       if (p.air && p.board > 0 && s.h > 50 && prev !== undefined && prev < 0 && rel >= 0 && !g.tricked.has(p.id) && !p.autoTrick && p.y < tip.cy + 60) {
-        g.tricked.add(p.id); startAutoTrick(p);
+        g.tricked.add(p.id); startAutoTrick(p, g.tier);
       }
     }
   }
@@ -458,7 +480,8 @@ function updateHazards(dt) {
 
 // ───────────────────────── Main update ─────────────────────────
 function statusText() {
-  if (giants.some(g => g.breakT === null)) return '🌊 MONSTERWELLE! VOLLGAS – SPRING ÜBER DIE KUPPE';
+  const coming = giants.find(g => g.breakT === null);
+  if (coming) return `🌊 ${coming.tier.label}! VOLLGAS – SPRING ÜBER DIE KUPPE`;
   if (giants.some(g => { const s = giantState(g, time); return s.curl > 0 && s.crash < 1 })) return '💥 DIE WELLE BRICHT!';
   const ph = stormPhase();
   return ph === 'warning' ? '⚠ LAVASCHAUER IM ANFLUG' : ph === 'active' ? '☄ AUSWEICHEN ODER ZERSCHMETTERN' : 'RUN LÄUFT';
@@ -651,7 +674,10 @@ function drawPlayer(p) {
   if (p.twist) { const c = Math.cos(p.twist); ctx.scale((c >= 0 ? 1 : -1) * Math.max(.12, Math.abs(c)), 1) }
   ctx.shadowColor = p.autoTrick ? (p.diamond ? '#8fffff' : '#ff8a35') : '#171310'; ctx.shadowBlur = p.autoTrick ? 12 : 4;
   if (!p.autoTrick && p.flow > .6 && live(p)) { ctx.shadowColor = '#9fffb0'; ctx.shadowBlur = 4 + 10 * p.flow }
-  if (p.board) drawBoard(p);
+  if (p.board) {
+    if (p.kick) { ctx.save(); ctx.translate(0, 8); ctx.scale(1, Math.cos(p.kick)); ctx.translate(0, -8); drawBoard(p); ctx.restore() }
+    else drawBoard(p);
+  }
   ctx.fillStyle = '#777b7a'; ctx.fillRect(-19, 8, 10, 8); ctx.fillRect(9, 8, 10, 8);
   if (activeDrive(p, 'rocket')) { ctx.fillStyle = '#73898d'; ctx.fillRect(-35, -4, 19, 13); poly([[-35, -2], [-78 - Math.sin(time * 40) * 12, 3], [-35, 8]], '#ff943d'); poly([[-35, 0], [-60, 3], [-35, 5]], '#fff2aa') }
   if (activeDrive(p, 'turbo') || !running && !players.length) { poly([[-18, 16], [-13, 38 + Math.sin(time * 30) * 8], [-9, 16]], '#63e6df'); poly([[9, 16], [14, 38 + Math.cos(time * 30) * 8], [19, 16]], '#63e6df') }
@@ -738,7 +764,7 @@ function draw(dt) {
     const s = giantState(g, time);
     if (g.breakT === null && s.X > cam.x + w / z - 30 && Math.sin(time * 10) > -.3) {
       ctx.fillStyle = '#fff0b8'; ctx.font = "900 18px 'Barlow Condensed', Impact, sans-serif"; ctx.textAlign = 'right';
-      ctx.fillText('MONSTERWELLE ›››', w - 14, 70); ctx.textAlign = 'start';
+      ctx.fillText(g.tier.label + ' ›››', w - 14, 70); ctx.textAlign = 'start';
     }
   }
   if (slowmo > 0) { ctx.fillStyle = 'rgba(140,255,255,.08)'; ctx.fillRect(0, 0, w, VIEW_H) }
