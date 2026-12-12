@@ -4,7 +4,9 @@ Browserbasiertes Canvas-Arcadespiel ohne Build-Schritt oder JavaScript-Abhängig
 
 ## Start
 
-In diesem Verzeichnis `python3 -m http.server 8080` ausführen und die Seite im Browser öffnen. Alternativ `index.html` direkt öffnen. Die optionalen Webfonts benötigen Internet; lokale Ersatzschriften sind vorhanden.
+**Online spielen:** https://chriss-top.github.io/lavasurfer/ (GitHub Pages, Branch `main`).
+
+Lokal: In diesem Verzeichnis `python3 -m http.server 8080` ausführen und die Seite im Browser öffnen. Alternativ `index.html` direkt öffnen. Die optionalen Webfonts benötigen Internet; lokale Ersatzschriften sind vorhanden.
 
 ## Spielen
 
